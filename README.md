@@ -1,10 +1,10 @@
 # VideoInfo Plus
 
-[한국어 가이드](README.ko.md) · [Download beta](https://github.com/dydzm/syno-videoinfo-plus/releases) · [Changelog](CHANGELOG.md)
+[한국어 가이드](README.ko.md) · [Download installer](https://github.com/dydzm/syno-videoinfo-plus/releases/latest/download/VideoInfoPlus-Setup.html) · [Changelog](CHANGELOG.md)
 
 Look up movie, series and episode metadata from TMDB in Synology Video Station. DS video uses the library on your NAS. The installer runs locally and does not require a configuration server or an open port.
 
-**Beta status** — Tested with local fixtures and simulated TMDB replies. Installation on Video Station 3.0.7-2512 and live API queries still need hardware verification. Requires a working Video Station installation with Python 3.6+ and HTTPS support. This plugin does not restore Video Station on unsupported DSM releases.
+**v0.2.3** tries `/usr/bin/python3.8` and `/bin/python3.8` first, then falls back to other usable interpreters. It leaves your system default unchanged. Rebuild your private ZIP with the new installer to upgrade. Installation on Video Station 3.0.7-2512 and live API queries still need hardware verification. Requires a working Video Station installation with Python 3.6+ and HTTPS support. This plugin does not restore Video Station on unsupported DSM releases.
 
 > **Built-in TMDB connection test failing?** [Diagnose error 1003 and keep Python 3.11 as the default](docs/error-1003.md) · [한국어](docs/error-1003.ko.md)
 >
@@ -25,14 +25,14 @@ sudo dmesg | grep -F 'apparmor="DENIED"' | grep -F 'videostation_' | grep -F 'na
 
 Continue only if the default resolves to `/volume1/@appstore/python311/bin/python3.11`, Python 3.8 runs and a new denial shows `operation="exec"`. Otherwise, [check other causes](#diagnose-error-1003).
 
-**2. Check first** — Review the [script](https://github.com/dydzm/syno-videoinfo-plus/blob/c67395f090fdc1e510aefb5fb6a44de5923f8cf5/tools/vs_python38.py), then copy the entire block. It downloads a pinned revision and verifies SHA-256 before using sudo. This check leaves package files and system links unchanged.
+**2. Check first** — Review the [script](https://github.com/dydzm/syno-videoinfo-plus/blob/2753e5f25ff6e98c79f5607991eba11030dc4c84/tools/vs_python38.py), then copy the entire block. It downloads a pinned revision and verifies SHA-256 before using sudo. This check leaves package files and system links unchanged.
 
 ```sh
 vs38() (
   f=$(mktemp /tmp/vs38.XXXXXXXX) || exit 1
   trap 'rm -f "$f"' EXIT
-  curl -fsSL 'https://raw.githubusercontent.com/dydzm/syno-videoinfo-plus/c67395f090fdc1e510aefb5fb6a44de5923f8cf5/tools/vs_python38.py' -o "$f" || exit 1
-  echo "0861da1a50288540d54ec6f3e52e3dcb0447db94355fe0c7ac5669792fbfa070  $f" | sha256sum -c - || exit 1
+  curl -fsSL 'https://raw.githubusercontent.com/dydzm/syno-videoinfo-plus/2753e5f25ff6e98c79f5607991eba11030dc4c84/tools/vs_python38.py' -o "$f" || exit 1
+  echo "5e4ec62abfe859c1e1700ebfbf5c8710ff7e0e61722e635cb53b3bdde5a71b99  $f" | sha256sum -c - || exit 1
   sudo /usr/bin/python3.8 -I -B "$f" "$1"
 )
 vs38 check
@@ -109,7 +109,7 @@ python3 test.py
 node test-setup.cjs
 ```
 
-Only the offline HTML installer and shell diagnostics in `dist/` are public assets. Update VERSION, plugin/INFO and CHANGELOG.md together. Update RELEASE.md and push a matching vX.Y.Z tag or start a main commit message with [prerelease] followed by a space for a GitHub Actions prerelease. Review the artifacts before promoting a stable release. Tests use local fixtures and mocked TMDB responses.
+Only the offline HTML installer and shell diagnostics in `dist/` are public assets. Update VERSION, plugin/INFO and CHANGELOG.md together. Update RELEASE.md and push a matching vX.Y.Z tag or start a main commit message with [prerelease] followed by a space for a GitHub Actions prerelease. Start an approved main release commit with [release] followed by a space to publish as Latest after both test jobs pass. Tests use local fixtures and mocked TMDB responses.
 
 ## Credits
 

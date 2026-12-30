@@ -15,6 +15,7 @@ BACK = Path('/root/vs-python38-backups')
 FILES = {n:P/'target/plugins'/n/'loader.sh' for n in ('syno_plugin_tester','syno_themoviedb')}
 VIP = P/'var/plugins/VideoInfoPlus/loader.sh'
 VIP_HASH = '5415be401e11c706a6a584c52957789f3595ac103e66d2e8bd3b9c74239114b8'
+VIP_PREFERRED = '40e6102aea564ce0447ac606b8a5d7a7319489cb20d8eb6d60789b3ee2680763'
 PIN = '/usr/bin/python3.8'
 TOKEN = re.compile(r'(?<![\w./$-])(?:(?:/usr)?/bin/)?python3(?:\.8)?(?![\w./-])')
 PREFIX = re.compile(r"""(?:^|[;&|(\x60])\s*(?:then\s+|if\s+)?(?:eval\s+["']?\s*)?(?:exec\s+)?(?:(?:(?:/usr)?/bin/)?env\s+)?["']?$|^\s*(?:export\s+)?(?:PYTHON(?:3)?(?:_?(?:BIN|CMD|PATH_BIN|EXE))?|PY3)\s*=\s*["']?$""",re.I)
@@ -63,6 +64,8 @@ def syntax(data):
 def transform(name, data):
     syntax(data)
     if name=='VideoInfoPlus':
+        if digest(data)==VIP_PREFERRED:
+            return data
         if digest(data)==VIP_HASH:
             return re.sub(br'^for py in python3 .*; do$',b'for py in /usr/bin/python3.8; do',data,flags=re.M)
         need(b'for py in /usr/bin/python3.8; do' in data,'Unknown VideoInfoPlus version')
@@ -125,6 +128,9 @@ def execute(action):
         for name,p in files.items():
             old = read_loader(p)
             new = transform(name,old)
+            if name == 'VideoInfoPlus' and digest(old) == VIP_PREFERRED:
+                print(name, 'already prefers Python 3.8 (unchanged)')
+                continue
             syntax(new)
             print(name, '-> '+PIN if old!=new else 'already pinned')
             if old!=new:

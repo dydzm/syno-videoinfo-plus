@@ -1,6 +1,6 @@
 # VideoInfo Plus · Synology Video Station
 
-21개 언어로 영화·드라마·회차 정보를 TMDB에서 찾는 비공식 플러그인입니다. DS video에 연결된 NAS의 Video Station에서 설치합니다. **0.2.2 베타**는 3.0.7-2512에서 보고된 오류 1003을 조사하기 위한 버전입니다. NAS 실기 호환성과 실시간 검색은 검증 중입니다.
+21개 언어로 영화·드라마·회차 정보를 TMDB에서 찾는 비공식 플러그인입니다. DS video에 연결된 NAS의 Video Station에서 설치합니다. **v0.2.3**은 `/usr/bin/python3.8`과 `/bin/python3.8`을 먼저 시도하고, 사용할 수 없으면 다른 Python을 찾습니다. 시스템 기본값은 그대로 유지합니다. 업데이트할 때는 [새 설치 도구](https://github.com/dydzm/syno-videoinfo-plus/releases/latest/download/VideoInfoPlus-Setup.html)로 개인 ZIP을 다시 만드세요. NAS 실기 호환성과 실시간 검색은 검증 중입니다.
 
 > **기본 TMDB 연결 테스트가 실패하나요?** [오류 1003 해결 가이드 · 기본 Python 3.11 유지](docs/error-1003.ko.md) · [English](docs/error-1003.md)
 >
@@ -21,14 +21,14 @@ sudo dmesg | grep -F 'apparmor="DENIED"' | grep -F 'videostation_' | grep -F 'na
 
 기본 경로가 `/volume1/@appstore/python311/bin/python3.11`이고, Python 3.8이 실행되며, 방금 발생한 로그에 `operation="exec"` 차단이 있을 때만 진행하세요. 하나라도 다르면 [다른 원인 확인](#오류-1003-진단)으로 이동하세요.
 
-**2. 사전 검사** — [스크립트](https://github.com/dydzm/syno-videoinfo-plus/blob/c67395f090fdc1e510aefb5fb6a44de5923f8cf5/tools/vs_python38.py)를 검토한 뒤 아래 블록 전체를 복사하세요. 고정 버전을 내려받아 SHA-256을 확인한 후 sudo로 검사합니다. 이 단계에서는 패키지 파일과 기본 링크를 변경하지 않습니다.
+**2. 사전 검사** — [스크립트](https://github.com/dydzm/syno-videoinfo-plus/blob/2753e5f25ff6e98c79f5607991eba11030dc4c84/tools/vs_python38.py)를 검토한 뒤 아래 블록 전체를 복사하세요. 고정 버전을 내려받아 SHA-256을 확인한 후 sudo로 검사합니다. 이 단계에서는 패키지 파일과 기본 링크를 변경하지 않습니다.
 
 ```sh
 vs38() (
   f=$(mktemp /tmp/vs38.XXXXXXXX) || exit 1
   trap 'rm -f "$f"' EXIT
-  curl -fsSL 'https://raw.githubusercontent.com/dydzm/syno-videoinfo-plus/c67395f090fdc1e510aefb5fb6a44de5923f8cf5/tools/vs_python38.py' -o "$f" || exit 1
-  echo "0861da1a50288540d54ec6f3e52e3dcb0447db94355fe0c7ac5669792fbfa070  $f" | sha256sum -c - || exit 1
+  curl -fsSL 'https://raw.githubusercontent.com/dydzm/syno-videoinfo-plus/2753e5f25ff6e98c79f5607991eba11030dc4c84/tools/vs_python38.py' -o "$f" || exit 1
+  echo "5e4ec62abfe859c1e1700ebfbf5c8710ff7e0e61722e635cb53b3bdde5a71b99  $f" | sha256sum -c - || exit 1
   sudo /usr/bin/python3.8 -I -B "$f" "$1"
 )
 vs38 check

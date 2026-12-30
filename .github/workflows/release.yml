@@ -16,9 +16,19 @@ jobs:
         with:
           name: VideoInfoPlus
           path: dist/
+  python38:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.8'
+      - run: python -V && python build.py && python tools/test-loader.py && python test.py
   release:
-    needs: test
-    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, '[prerelease] ')))
+    needs: [test, python38]
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/main' && (startsWith(github.event.head_commit.message, '[prerelease] ') || startsWith(github.event.head_commit.message, '[release] '))))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -30,10 +40,15 @@ jobs:
         with:
           name: VideoInfoPlus
           path: dist/
-      - name: Publish tested prerelease
+      - name: Publish tested release
         env:
+          PUBLISH_LATEST: ${{ github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, '[release] ') }}
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="v$(cat VERSION)"
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "$tag"; fi
+          if [[ "$PUBLISH_LATEST" == true ]]; then
+            gh release create "$tag" --target "$GITHUB_SHA" --latest --title "VideoInfo Plus $tag" --notes-file RELEASE.md dist/*
+            exit 0
+          fi
           gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "VideoInfo Plus $tag Beta" --notes-file RELEASE.md dist/*

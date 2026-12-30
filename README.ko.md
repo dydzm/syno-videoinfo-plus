@@ -6,6 +6,58 @@
 >
 > DS718+와 DSM 7.1 환경에서 기본 TMDB 연결 성공을 확인했습니다. 적용 전 AppArmor 차단 기록부터 확인하세요.
 
+<details>
+<summary><strong>오류 1003 · SSH에서 curl로 진단하고 복구하기</strong></summary>
+
+**기본 TMDB 연결 테스트가 성공하면 이 단계는 건너뛰세요.** 아래 절차는 DSM 7.1에서 AppArmor가 별도 설치된 Python 3.11을 차단할 때만 사용합니다. VideoInfo Plus 설치는 필요 없습니다.
+
+**1. 원인 확인** — Video Station → 설정 → 비디오 정보 플러그인 → The Movie Database → 연결 테스트가 실패한 직후 관리자 SSH에서 실행하세요.
+
+```sh
+readlink -f /usr/bin/python3
+/usr/bin/python3.8 -I -B -V
+sudo dmesg | grep -F 'apparmor="DENIED"' | grep -F 'videostation_' | grep -F 'name="/volume1/@appstore/python311/bin/python3.11"' | tail -6
+```
+
+기본 경로가 `/volume1/@appstore/python311/bin/python3.11`이고, Python 3.8이 실행되며, 방금 발생한 로그에 `operation="exec"` 차단이 있을 때만 진행하세요. 하나라도 다르면 [다른 원인 확인](#오류-1003-진단)으로 이동하세요.
+
+**2. 사전 검사** — [스크립트](https://github.com/dydzm/syno-videoinfo-plus/blob/c67395f090fdc1e510aefb5fb6a44de5923f8cf5/tools/vs_python38.py)를 검토한 뒤 아래 블록 전체를 복사하세요. 고정 버전을 내려받아 SHA-256을 확인한 후 sudo로 검사합니다. 이 단계에서는 패키지 파일과 기본 링크를 변경하지 않습니다.
+
+```sh
+vs38() (
+  f=$(mktemp /tmp/vs38.XXXXXXXX) || exit 1
+  trap 'rm -f "$f"' EXIT
+  curl -fsSL 'https://raw.githubusercontent.com/dydzm/syno-videoinfo-plus/c67395f090fdc1e510aefb5fb6a44de5923f8cf5/tools/vs_python38.py' -o "$f" || exit 1
+  echo "0861da1a50288540d54ec6f3e52e3dcb0447db94355fe0c7ac5669792fbfa070  $f" | sha256sum -c - || exit 1
+  sudo /usr/bin/python3.8 -I -B "$f" "$1"
+)
+vs38 check
+```
+
+**3. 적용** — 같은 SSH 창에서 `Default: 3.11 (unchanged)`와 `CHECK OK`가 모두 나오고 변경할 항목이 있을 때만 실행하세요. `STOP`, 해시 오류 또는 기본값 변경 표시가 나오면 [상세 가이드](docs/error-1003.ko.md)를 확인하세요.
+
+```sh
+vs38 apply
+```
+
+**4. 확인** — `APPLY OK` 후에만 재시작하세요. 재생이 잠시 중단될 수 있습니다.
+
+```sh
+sudo synopkg restart VideoStation
+python3 --version
+vs38 check
+```
+
+기본 Python이 3.11.x이고 내장 검사기와 TMDB가 `already pinned`인지 확인한 뒤 연결 테스트를 반복하세요.
+
+**원복이 필요할 때만** — 재접속했다면 먼저 2번을 다시 실행하세요. 아래 명령은 백업된 실행 파일만 복원하고 기본 Python은 유지합니다.
+
+```sh
+vs38 undo && sudo synopkg restart VideoStation
+```
+
+</details>
+
 ## 설치
 
 1. [Releases](https://github.com/dydzm/syno-videoinfo-plus/releases)에서 **VideoInfoPlus-Setup.html**을 다운로드해 컴퓨터 브라우저에서 엽니다. 소스 ZIP은 설치 파일이 아닙니다. 릴리스가 없으면 아래 빌드 명령을 실행합니다.

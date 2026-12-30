@@ -10,6 +10,58 @@ Look up movie, series and episode metadata from TMDB in Synology Video Station. 
 >
 > A DS718+ running DSM 7.1 passed the built-in TMDB test after this repair. Check for a matching AppArmor denial before applying it.
 
+<details>
+<summary><strong>Error 1003 · Check and repair over SSH with curl</strong></summary>
+
+**Skip this if the built-in TMDB connection test passes.** Use this procedure only when AppArmor on DSM 7.1 blocks a separately installed Python 3.11. VideoInfo Plus is optional.
+
+**1. Confirm the cause** — Immediately after Video Station → Settings → Video Info Plugin → The Movie Database → Test Connection fails, run this in an administrator SSH session.
+
+```sh
+readlink -f /usr/bin/python3
+/usr/bin/python3.8 -I -B -V
+sudo dmesg | grep -F 'apparmor="DENIED"' | grep -F 'videostation_' | grep -F 'name="/volume1/@appstore/python311/bin/python3.11"' | tail -6
+```
+
+Continue only if the default resolves to `/volume1/@appstore/python311/bin/python3.11`, Python 3.8 runs and a new denial shows `operation="exec"`. Otherwise, [check other causes](#diagnose-error-1003).
+
+**2. Check first** — Review the [script](https://github.com/dydzm/syno-videoinfo-plus/blob/c67395f090fdc1e510aefb5fb6a44de5923f8cf5/tools/vs_python38.py), then copy the entire block. It downloads a pinned revision and verifies SHA-256 before using sudo. This check leaves package files and system links unchanged.
+
+```sh
+vs38() (
+  f=$(mktemp /tmp/vs38.XXXXXXXX) || exit 1
+  trap 'rm -f "$f"' EXIT
+  curl -fsSL 'https://raw.githubusercontent.com/dydzm/syno-videoinfo-plus/c67395f090fdc1e510aefb5fb6a44de5923f8cf5/tools/vs_python38.py' -o "$f" || exit 1
+  echo "0861da1a50288540d54ec6f3e52e3dcb0447db94355fe0c7ac5669792fbfa070  $f" | sha256sum -c - || exit 1
+  sudo /usr/bin/python3.8 -I -B "$f" "$1"
+)
+vs38 check
+```
+
+**3. Apply** — Stay in the same SSH session. Proceed only if you see both `Default: 3.11 (unchanged)` and `CHECK OK` and at least one loader needs a change. For `STOP`, a checksum error or a proposed default change, see the [full guide](docs/error-1003.md).
+
+```sh
+vs38 apply
+```
+
+**4. Verify** — Restart only after `APPLY OK`. Playback may be interrupted.
+
+```sh
+sudo synopkg restart VideoStation
+python3 --version
+vs38 check
+```
+
+Expect Python 3.11.x and `already pinned` for the tester and TMDB. Repeat Test Connection.
+
+**Only if you need to undo** — Repeat step 2 if you reconnected. This restores the backed-up loaders and leaves the default Python unchanged.
+
+```sh
+vs38 undo && sudo synopkg restart VideoStation
+```
+
+</details>
+
 ## Install
 
 1. Download **VideoInfoPlus-Setup.html** from Releases. Open the file locally in a browser. The GitHub source ZIP is for developers.

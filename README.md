@@ -6,6 +6,10 @@ Look up movie, series and episode metadata from TMDB in Synology Video Station. 
 
 **Beta status** — Tested with local fixtures and simulated TMDB replies. Installation on Video Station 3.0.7-2512 and live API queries still need hardware verification. Requires a working Video Station installation with Python 3.6+ and HTTPS support. This plugin does not restore Video Station on unsupported DSM releases.
 
+> **Built-in TMDB connection test failing?** [Diagnose error 1003 and keep Python 3.11 as the default](docs/error-1003.md) · [한국어](docs/error-1003.ko.md)
+>
+> A DS718+ running DSM 7.1 passed the built-in TMDB test after this repair. Check for a matching AppArmor denial before applying it.
+
 ## Install
 
 1. Download **VideoInfoPlus-Setup.html** from Releases. Open the file locally in a browser. The GitHub source ZIP is for developers.
@@ -31,7 +35,7 @@ Report the DSM version, NAS model, Video Station version, probe outcome and erro
 
 ### If MovieCheck also returns 1003
 
-Review [diagnose.sh](tools/diagnose.sh) and paste the whole script into a DSM administrator's SSH shell. It uses sudo to run as nobody. It creates temporary fixtures under /tmp, tests direct shell execution and the built-in Synology tester for English and Korean, then cleans up. No installation, network, Python, API key or permanent permission changes are required. This test uses a temporary directory so its permissions may differ from the upload path.
+Review [diagnose.sh](tools/diagnose.sh) and paste the whole script into a DSM administrator's SSH shell. It uses sudo to run as nobody. It creates temporary fixtures under /tmp, tests direct shell execution and the built-in Synology tester for English and Korean, then cleans up. The shell probe itself requires no Python or API key. The built-in tester can still require Python. This test uses a temporary directory so its permissions may differ from the upload path.
 
 - **original** matches the MovieCheck title. **fixed** returns a single sample regardless of arguments. Neither is installed.
 - **called=yes** indicates the loader recorded a call. **unconfirmed** can also mean a restricted marker write. Read the tester JSON as well as its exit status.
@@ -60,9 +64,3 @@ Only the offline HTML installer and shell diagnostics in `dist/` are public asse
 Inspired by [C5H12O5/syno-videoinfo-plugin v1.3.8](https://github.com/C5H12O5/syno-videoinfo-plugin/tree/v1.3.8). This independent Apache-2.0 project focuses on TMDB. The original multi-source configuration server is not included.
 
 This product uses the TMDB API but is not endorsed or certified by TMDB. Follow [TMDB terms](https://www.themoviedb.org/api-terms-of-use) for your use case. Not affiliated with Synology.
-
-## Optional DSM 7.1 repair for a replaced system Python link
-
-[vs_python38.py](tools/vs_python38.py) is for a specific configuration where the administrator previously used /volume1/@appstore/python311/bin/python3.11 as the system default, DSM Python 3.8 is intact, and Video Station is denied access to that package. It is not part of normal installation. Changing the default affects other unqualified python3 calls. Inspect the source before running as administrator. No AppArmor policy changes are made.
-
-Run with `sudo /usr/bin/python3.8 -I -B vs_python38.py check` first. Only after CHECK OK, use `apply` to back up and pin supported tester, TMDB and optional installed VideoInfoPlus loaders, then restore the verified previous 3.11 target. Backups are in /root/vs-python38-backups. Mode `undo` restores only loaders. Package updates may replace the changes. Test a real lookup in Video Station. Mock tests do not establish DSM compatibility.

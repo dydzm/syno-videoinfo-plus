@@ -2,6 +2,10 @@
 
 21개 언어로 영화·드라마·회차 정보를 TMDB에서 찾는 비공식 플러그인입니다. DS video에 연결된 NAS의 Video Station에서 설치합니다. **0.2.2 베타**는 3.0.7-2512에서 보고된 오류 1003을 조사하기 위한 버전입니다. NAS 실기 호환성과 실시간 검색은 검증 중입니다.
 
+> **기본 TMDB 연결 테스트가 실패하나요?** [오류 1003 해결 가이드 · 기본 Python 3.11 유지](docs/error-1003.ko.md) · [English](docs/error-1003.md)
+>
+> DS718+와 DSM 7.1 환경에서 기본 TMDB 연결 성공을 확인했습니다. 적용 전 AppArmor 차단 기록부터 확인하세요.
+
 ## 설치
 
 1. [Releases](https://github.com/dydzm/syno-videoinfo-plus/releases)에서 **VideoInfoPlus-Setup.html**을 다운로드해 컴퓨터 브라우저에서 엽니다. 소스 ZIP은 설치 파일이 아닙니다. 릴리스가 없으면 아래 빌드 명령을 실행합니다.
@@ -9,7 +13,7 @@
 3. 생성된 **VideoInfoPlus.zip**를 이름 변경이나 압축 해제 없이 Video Station → 설정 → 비디오 정보 플러그인 → 추가에서 선택합니다. 표시 이름은 VideoInfoPlus로 지정하세요.
 4. 라이브러리 언어를 원하는 언어로 지정하고 실제 작품을 검색합니다. 설치 및 연결 검사는 내장 샘플만 사용하므로 키와 네트워크는 이 단계에서 확인해야 합니다.
 
-서버에는 Python 3.6 이상과 HTTPS 지원이 필요합니다. 포트 5125를 사용하지 않습니다. **개인 ZIP와 설치된 main.py에는 API 키가 평문으로 들어 있습니다.** 신뢰하는 NAS에서만 사용하고 설치 후 개인 ZIP를 삭제하세요. 키가 노출되면 교체하세요. 검색 시 TMDB에 작품명, 언어, 연도 또는 시즌·회차와 키가 전송됩니다. 영상 파일을 읽거나 전송하지 않습니다. 업데이트할 때도 새 HTML로 개인 ZIP를 다시 만드세요.
+서버에는 Python 3.6 이상과 HTTPS 지원이 필요합니다. 포트 5125를 사용하지 않습니다. **개인 ZIP과 설치된 main.py에는 API 키가 평문으로 들어 있습니다.** 신뢰하는 NAS에서만 사용하고 설치 후 개인 ZIP을 삭제하세요. 키가 노출되면 교체하세요. 검색 시 TMDB에 작품명, 언어, 연도 또는 시즌·회차와 키가 전송됩니다. 영상 파일을 읽거나 전송하지 않습니다. 업데이트할 때도 새 HTML로 개인 ZIP을 다시 만드세요.
 
 ## 오류 1003 진단
 
@@ -22,7 +26,7 @@
 
 ### MovieCheck도 1003으로 실패하면
 
-[diagnose.sh](tools/diagnose.sh) 내용을 확인한 뒤 DSM 관리자 계정의 SSH 터미널에 전체를 붙여 넣습니다. sudo로 nobody 권한에서 임시 파일을 만들어 직접 실행과 NAS 내장 검사기를 비교하고 정리합니다. 설치, 네트워크 요청, API 키, Python은 필요 없습니다.
+[diagnose.sh](tools/diagnose.sh) 내용을 확인한 뒤 DSM 관리자 계정의 SSH 터미널에 전체를 붙여 넣습니다. sudo로 nobody 권한에서 임시 파일을 만들어 직접 실행과 NAS 내장 검사기를 비교하고 정리합니다. 진단용 셸에는 API 키와 Python이 필요 없지만 내장 검사기는 Python을 사용할 수 있습니다.
 
 - original은 제목을 검사하고 fixed는 입력과 관계없이 같은 예시를 반환합니다.
 - called=yes는 실행 기록이 남았다는 뜻입니다. unconfirmed는 기록 권한이 없는 경우에도 나타날 수 있습니다. 종료 코드와 검사기의 JSON 응답을 함께 확인하세요.
@@ -35,9 +39,3 @@
 NAS SSH에서 `ls -d /tmp/vip022.loc-* 2>/dev/null || echo NO_MARKER`를 실행합니다. 폴더가 있으면 호출이 확인됩니다. 없으면 호출 전 실패와 임시 폴더 쓰기 제한·격리 가능성이 모두 있습니다. 확인 후 `sudo -u nobody sh -c 'rmdir /tmp/vip022.loc-*.????????'`로 진단용 빈 폴더만 정리합니다.
 
 [English · Build and release](README.md)
-
-## DSM 7.1 기본 Python 링크를 변경했던 경우에만 사용
-
-[vs_python38.py](tools/vs_python38.py)는 이전 기본값이 /volume1/@appstore/python311/bin/python3.11이고 DSM의 Python 3.8이 남아 있는 환경을 위한 별도 도구입니다. 기본 링크를 복원하면 python3를 호출하는 다른 작업에도 영향을 줍니다. 일반 플러그인 설치에는 필요하지 않습니다.
-
-관리자 권한으로 실행하기 전에 코드를 검토하세요. `sudo /usr/bin/python3.8 -I -B vs_python38.py check`로 먼저 검사합니다. CHECK OK 확인 후 apply를 사용하면 지원되는 검사기와 TMDB, 설치된 VideoInfoPlus의 실행 파일을 백업하고 Python 3.8로 지정한 후, 확인된 이전 3.11 기본 링크를 복구합니다. 백업 위치는 /root/vs-python38-backups입니다. undo는 실행 파일만 복원합니다. AppArmor 설정은 바꾸지 않습니다. 패키지 업데이트 시 수정이 사라질 수 있으므로 실제 검색 동작을 확인하세요.

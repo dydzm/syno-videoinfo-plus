@@ -1,0 +1,1 @@
+{"id": "org.wovex.MovieCheck", "entry_file": "loader.sh", "type": ["movie"], "test_example": {"movie": {"title": "Parasite", "original_available": "2019-05-30"}}}

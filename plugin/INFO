@@ -1,0 +1,31 @@
+{
+  "id": "org.wovex.VideoKR",
+  "entry_file": "loader.sh",
+  "type": [
+    "movie",
+    "tvshow"
+  ],
+  "language": [
+    "krn",
+    "enu",
+    "chs"
+  ],
+  "test_example": {
+    "movie": {
+      "title": "VideoKR Sample Parasite",
+      "original_available": "2019-05-30"
+    },
+    "tvshow": {
+      "title": "VideoKR Sample Squid Game",
+      "original_available": "2021-09-17"
+    },
+    "tvshow_episode": {
+      "title": "VideoKR Sample Squid Game",
+      "original_available": "2021-09-17",
+      "season": 1,
+      "episode": 1
+    }
+  },
+  "version": "0.1.0",
+  "description": "VideoKR TMDB"
+}

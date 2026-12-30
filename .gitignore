@@ -1,0 +1,8 @@
+dist/
+__pycache__/
+*.pyc
+*.tar
+*.zip
+.env*
+*.key
+.DS_Store

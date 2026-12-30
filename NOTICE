@@ -1,0 +1,5 @@
+VideoKR
+Reference project: C5H12O5/syno-videoinfo-plugin 1.3.8 (Apache License 2.0)
+https://github.com/C5H12O5/syno-videoinfo-plugin
+The plugin manifest and launcher have been adapted. The provider client,
+offline installer, test catalog, diagnostic and build scripts are independent.

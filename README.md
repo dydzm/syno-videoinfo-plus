@@ -23,6 +23,8 @@ Chinese (Simplified and Traditional), Czech, Danish, English, French, German, Hu
 
 ## Diagnose error 1003
 
+If the built-in TMDB plugin also fails, look for a matching AppArmor denial at the upload timestamp. The native tester can depend on Python even when the submitted ZIP only uses shell. SSH tests under nobody do not reproduce the web runner’s AppArmor profile. [Check Python paths](tools/python-paths.sh) before changing anything. The script reports static loader references and resolved paths, without executing Python. Avoid sharing raw logs, which may contain API keys. Do not disable AppArmor or replace system symlinks.
+
 Add **MovieCheck.zip** separately as MovieCheck. It serves one local movie example using only a shell. Remove it after testing. If only this probe succeeds, check Python availability, HTTPS modules and TV result handling. If both fail, inspect the [Video Station plugin tester](https://download.synology.com/download/Document/Software/DeveloperGuide/Package/VideoStation/All/enu/Synology_Video_Station_API_enu.pdf) and NAS execution permissions. Neither result identifies the cause by itself.
 
 Report the DSM version, NAS model, Video Station version, probe outcome and error code/message only. Never post keys, HAR files, session cookies or personal ZIPs.

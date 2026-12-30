@@ -13,6 +13,8 @@
 
 ## 오류 1003 진단
 
+기본 TMDB도 실패하면 업로드 시각과 AppArmor 차단 시각을 대조하세요. 셸 전용 ZIP을 검사할 때도 NAS 내장 검사기가 Python을 사용할 수 있습니다. 앞선 SSH 진단은 PATH를 /usr/bin부터 지정하며 웹 서비스의 AppArmor 프로필을 재현하지 않습니다. [Python 경로 확인](tools/python-paths.sh)은 Python을 실행하지 않고 링크 대상과 실행 스크립트의 정적 참조만 표시합니다. API 키가 포함될 수 있는 원본 로그는 공유하지 마세요. AppArmor를 끄거나 시스템 링크를 변경하지 마세요.
+
 - 같은 추가 화면에서 **MovieCheck.zip**를 MovieCheck 이름으로 추가합니다. 이 파일은 오프라인 영화 예시 한 건만 제공하며 Python과 네트워크를 사용하지 않습니다. 검사 후 삭제하세요.
 - 진단용만 성공하면 Python 3 실행 경로, 표준 라이브러리와 TV 회차 응답 처리를 확인합니다. 두 파일 모두 실패하면 설치 권한과 Video Station 플러그인 실행 환경을 확인합니다. 결과 하나만으로 원인을 확정할 수 없습니다.
 - 브라우저 개발자 도구의 Network → Fetch/XHR에서 업로드 요청의 Response를 확인합니다. 이슈에는 DSM 버전, NAS 모델, Video Station 버전, 진단 결과와 오류 코드·메시지만 포함하세요. 개인 ZIP, API 키, HAR, 쿠키, 세션 ID를 공유하지 마세요.

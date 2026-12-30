@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2 — Beta
+
+- Add an optional UploadCheck diagnostic to compare web uploads with the native tester. It creates temporary empty marker directories. See the README for cleanup.
+- No change to the main metadata lookup or validation logic. The web upload failure is under investigation.
+
 ## 0.2.1 — Beta
 
 - Address an INFO recognition report on Video Station 3.0.7-2512. Verification on the affected NAS is pending.

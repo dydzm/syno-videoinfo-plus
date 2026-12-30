@@ -50,3 +50,4 @@ for name, value in values.items():
     html = html.replace("@" + name + "@", str(value))
 (out / "VideoInfoPlus-Setup.html").write_text(html, encoding="utf8")
 (out / "MovieCheck.zip").write_bytes(pack("probe"))
+(out / "UploadCheck.zip").write_bytes(pack("trace"))

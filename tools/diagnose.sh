@@ -9,7 +9,7 @@ export PATH
 umask 077
 cd /tmp
 tester=/var/packages/VideoStation/target/plugins/syno_plugin_tester/loader.sh
-echo 'VideoInfo Plus | MovieCheck 0.2.1 | offline'
+echo 'VideoInfo Plus | MovieCheck 0.2.2 | offline'
 if [ ! -r "$tester" ]; then
     echo 'TESTER: missing or unreadable'
     exit 2
@@ -40,7 +40,7 @@ cat > "$work/MovieCheck/INFO" <<'INFO'
     "enu",
     "krn"
   ],
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Offline movie diagnostic"
 }
 INFO

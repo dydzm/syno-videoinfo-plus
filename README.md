@@ -35,6 +35,12 @@ Review [diagnose.sh](tools/diagnose.sh) and paste the whole script into a DSM ad
 - **called=yes** indicates the loader recorded a call. **unconfirmed** can also mean a restricted marker write. Read the tester JSON as well as its exit status.
 - If both pass, the upload context still needs investigation. If both fail, keep the error message. Redact private paths or identifiers before sharing. Do not post credentials or full logs.
 
+### Native tests pass but the web upload still fails
+
+Try **UploadCheck.zip** once, unchanged, in Video Station under the name UploadCheck. Remove it immediately if accepted. It uses MovieCheck's exact response logic. On invocation it tries to create private, empty directories in /tmp (up to four in sequential runs). Names contain the path category, executable flag, INFO readability, sample match, language group and a random suffix. No actual path, query text, credentials or network calls.
+
+In a NAS SSH session run `ls -d /tmp/vip022.loc-* 2>/dev/null || echo NO_MARKER`. A marker confirms execution. NO_MARKER may also mean that temporary writes are restricted or isolated. After reviewing the names, remove the probe's empty markers with `sudo -u nobody sh -c 'rmdir /tmp/vip022.loc-*.????????'`. The probe does not modify existing files or package settings.
+
 ## Build and release
 
 Run from the repository root with Python 3.9+ and Node 20+.
@@ -45,7 +51,7 @@ python3 test.py
 node test-setup.cjs
 ```
 
-Only the offline HTML installer and shell diagnostic in `dist/` are public assets. Update VERSION, plugin/INFO and CHANGELOG.md together. Update RELEASE.md and push a matching vX.Y.Z tag or start a main commit message with [prerelease] followed by a space for a GitHub Actions prerelease. Review the artifacts before promoting a stable release. Tests use local fixtures and mocked TMDB responses.
+Only the offline HTML installer and shell diagnostics in `dist/` are public assets. Update VERSION, plugin/INFO and CHANGELOG.md together. Update RELEASE.md and push a matching vX.Y.Z tag or start a main commit message with [prerelease] followed by a space for a GitHub Actions prerelease. Review the artifacts before promoting a stable release. Tests use local fixtures and mocked TMDB responses.
 
 ## Credits
 

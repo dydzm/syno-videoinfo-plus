@@ -10,7 +10,7 @@ jobs:
         with:
           persist-credentials: false
       - run: sh -n tools/diagnose.sh && python3 tools/test-diagnostic.py
-      - run: python3 build.py && python3 test.py && node test-setup.cjs
+      - run: python3 build.py && python3 tools/test-trace.py && python3 test.py && node test-setup.cjs
       - uses: actions/upload-artifact@v4
         with:
           name: VideoInfoPlus

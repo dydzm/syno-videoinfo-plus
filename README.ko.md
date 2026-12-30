@@ -35,3 +35,9 @@
 NAS SSH에서 `ls -d /tmp/vip022.loc-* 2>/dev/null || echo NO_MARKER`를 실행합니다. 폴더가 있으면 호출이 확인됩니다. 없으면 호출 전 실패와 임시 폴더 쓰기 제한·격리 가능성이 모두 있습니다. 확인 후 `sudo -u nobody sh -c 'rmdir /tmp/vip022.loc-*.????????'`로 진단용 빈 폴더만 정리합니다.
 
 [English · Build and release](README.md)
+
+## DSM 7.1 기본 Python 링크를 변경했던 경우에만 사용
+
+[vs_python38.py](tools/vs_python38.py)는 이전 기본값이 /volume1/@appstore/python311/bin/python3.11이고 DSM의 Python 3.8이 남아 있는 환경을 위한 별도 도구입니다. 기본 링크를 복원하면 python3를 호출하는 다른 작업에도 영향을 줍니다. 일반 플러그인 설치에는 필요하지 않습니다.
+
+관리자 권한으로 실행하기 전에 코드를 검토하세요. `sudo /usr/bin/python3.8 -I -B vs_python38.py check`로 먼저 검사합니다. CHECK OK 확인 후 apply를 사용하면 지원되는 검사기와 TMDB, 설치된 VideoInfoPlus의 실행 파일을 백업하고 Python 3.8로 지정한 후, 확인된 이전 3.11 기본 링크를 복구합니다. 백업 위치는 /root/vs-python38-backups입니다. undo는 실행 파일만 복원합니다. AppArmor 설정은 바꾸지 않습니다. 패키지 업데이트 시 수정이 사라질 수 있으므로 실제 검색 동작을 확인하세요.

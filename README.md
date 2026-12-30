@@ -60,3 +60,9 @@ Only the offline HTML installer and shell diagnostics in `dist/` are public asse
 Inspired by [C5H12O5/syno-videoinfo-plugin v1.3.8](https://github.com/C5H12O5/syno-videoinfo-plugin/tree/v1.3.8). This independent Apache-2.0 project focuses on TMDB. The original multi-source configuration server is not included.
 
 This product uses the TMDB API but is not endorsed or certified by TMDB. Follow [TMDB terms](https://www.themoviedb.org/api-terms-of-use) for your use case. Not affiliated with Synology.
+
+## Optional DSM 7.1 repair for a replaced system Python link
+
+[vs_python38.py](tools/vs_python38.py) is for a specific configuration where the administrator previously used /volume1/@appstore/python311/bin/python3.11 as the system default, DSM Python 3.8 is intact, and Video Station is denied access to that package. It is not part of normal installation. Changing the default affects other unqualified python3 calls. Inspect the source before running as administrator. No AppArmor policy changes are made.
+
+Run with `sudo /usr/bin/python3.8 -I -B vs_python38.py check` first. Only after CHECK OK, use `apply` to back up and pin supported tester, TMDB and optional installed VideoInfoPlus loaders, then restore the verified previous 3.11 target. Backups are in /root/vs-python38-backups. Mode `undo` restores only loaders. Package updates may replace the changes. Test a real lookup in Video Station. Mock tests do not establish DSM compatibility.

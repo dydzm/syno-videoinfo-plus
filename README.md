@@ -27,6 +27,14 @@ Add **MovieCheck.zip** separately as MovieCheck. It serves one local movie examp
 
 Report the DSM version, NAS model, Video Station version, probe outcome and error code/message only. Never post keys, HAR files, session cookies or personal ZIPs.
 
+### If MovieCheck also returns 1003
+
+Review [diagnose.sh](tools/diagnose.sh) and paste the whole script into a DSM administrator's SSH shell. It uses sudo to run as nobody. It creates temporary fixtures under /tmp, tests direct shell execution and the built-in Synology tester for English and Korean, then cleans up. No installation, network, Python, API key or permanent permission changes are required. This test uses a temporary directory so its permissions may differ from the upload path.
+
+- **original** matches the MovieCheck title. **fixed** returns a single sample regardless of arguments. Neither is installed.
+- **called=yes** indicates the loader recorded a call. **unconfirmed** can also mean a restricted marker write. Read the tester JSON as well as its exit status.
+- If both pass, the upload context still needs investigation. If both fail, keep the error message. Redact private paths or identifiers before sharing. Do not post credentials or full logs.
+
 ## Build and release
 
 Run from the repository root with Python 3.9+ and Node 20+.

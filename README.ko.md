@@ -18,4 +18,12 @@
 - 브라우저 개발자 도구의 Network → Fetch/XHR에서 업로드 요청의 Response를 확인합니다. 이슈에는 DSM 버전, NAS 모델, Video Station 버전, 진단 결과와 오류 코드·메시지만 포함하세요. 개인 ZIP, API 키, HAR, 쿠키, 세션 ID를 공유하지 마세요.
 - Video Station 자체를 설치하거나 복구하는 프로그램은 아닙니다. [Synology 플러그인 가이드](https://download.synology.com/download/Document/Software/DeveloperGuide/Package/VideoStation/All/enu/Synology_Video_Station_API_enu.pdf)
 
+### MovieCheck도 1003으로 실패하면
+
+[diagnose.sh](tools/diagnose.sh) 내용을 확인한 뒤 DSM 관리자 계정의 SSH 터미널에 전체를 붙여 넣습니다. sudo로 nobody 권한에서 임시 파일을 만들어 직접 실행과 NAS 내장 검사기를 비교하고 정리합니다. 설치, 네트워크 요청, API 키, Python은 필요 없습니다.
+
+- original은 제목을 검사하고 fixed는 입력과 관계없이 같은 예시를 반환합니다.
+- called=yes는 실행 기록이 남았다는 뜻입니다. unconfirmed는 기록 권한이 없는 경우에도 나타날 수 있습니다. 종료 코드와 검사기의 JSON 응답을 함께 확인하세요.
+- 임시 경로와 실제 업로드 경로의 권한이 다를 수 있습니다. 개인정보를 지운 후 DIRECT, TESTER와 바로 아래 오류 메시지만 공유하세요.
+
 [English · Build and release](README.md)

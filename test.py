@@ -5,27 +5,31 @@ import json
 from pathlib import Path
 import re
 import subprocess
-import tarfile
+import zipfile
 import tempfile
 from unittest.mock import patch
 
-html = Path("dist/VideoInfoPlus-Setup.html").read_text(encoding="utf-8")
-data = bytearray(base64.b64decode(re.search("atob[(]'([^']+)", html)[1]))
-pos = int(re.search(r"encode\(key\),([0-9]+)", html)[1])
-assert data[pos:pos+32] == b"VIDEO_IP_KEY_PLACEHOLDER_0000000"
-data[pos:pos+32] = b"1"*32
-for raw in [data, Path("dist/org.wovex.MovieCheck.tar").read_bytes()]:
+with tempfile.TemporaryDirectory() as temp:
+    path = Path(temp)/"VideoInfoPlus.zip"
+    subprocess.run(["node","test-setup.cjs",str(path)],check=True)
+    packaged = path.read_bytes()
+for filename, raw in [("VideoInfoPlus.zip",packaged), ("MovieCheck.zip",Path("dist/MovieCheck.zip").read_bytes())]:
     with tempfile.TemporaryDirectory() as tmp:
-        with tarfile.open(fileobj=io.BytesIO(raw)) as t:
-            for item in t:
-                assert item.isfile() and len(Path(item.name).parts)==2 and '..' not in item.name
-                f = Path(tmp)/item.name
+        with zipfile.ZipFile(io.BytesIO(raw)) as t:
+            assert t.testzip() is None
+            assert t.namelist()[0] == Path(filename).stem+"/"
+            for item in t.infolist():
+                if item.is_dir():
+                    continue
+                assert len(Path(item.filename).parts)==2 and '..' not in item.filename
+                f = Path(tmp)/item.filename
                 f.parent.mkdir(exist_ok=True)
-                f.write_bytes(t.extractfile(item).read())
-                f.chmod(item.mode & 0o555)
+                f.write_bytes(t.read(item))
+                f.chmod((item.external_attr >> 16) & 0o555)
         root = next(Path(tmp).iterdir())
         info = json.loads((root/"INFO").read_text())
-        assert root.name == info["id"]
+        assert root.name == info["id"] == Path(filename).stem
+        assert info["language"] and (root/info["entry_file"]).stat().st_mode & 0o111
         for kind, inp in info["test_example"].items():
             for lang in info.get("language", ["krn"]):
                 cmd = ["/bin/bash",str(root/"loader.sh"),"--type",kind,"--lang",lang,"--input",

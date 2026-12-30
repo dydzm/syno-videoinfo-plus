@@ -9,11 +9,11 @@ Look up movie, series and episode metadata from TMDB in Synology Video Station. 
 ## Install
 
 1. Download **VideoInfoPlus-Setup.html** from Releases. Open the file locally in a browser. The GitHub source ZIP is for developers.
-2. Enter your own [TMDB v3 API key](https://www.themoviedb.org/settings/api). The offline installer validates its format and creates **org.wovex.VideoInfoPlus.tar**.
-3. In Video Station open **Settings → Video Info Plugin → Add**, enter VideoInfoPlus, and select the unchanged TAR.
+2. Enter your own [TMDB v3 API key](https://www.themoviedb.org/settings/api). The offline installer validates its format and creates **VideoInfoPlus.zip**.
+3. In Video Station open **Settings → Video Info Plugin → Add**, enter VideoInfoPlus, and select the unchanged ZIP.
 4. Choose a library language and search for a real movie. The installation and connection checks use bundled examples and do not validate your API key.
 
-**Protect your key.** The generated TAR and installed main.py contain it in plain text. Only install on a trusted NAS. Never share the generated TAR or commit it. Delete your downloaded TAR after installation. For updates, rebuild from the new HTML. Searches send the key and search parameters to TMDB. The plugin does not read video files.
+**Protect your key.** The generated ZIP and installed main.py contain it in plain text. Only install on a trusted NAS. Never share the generated ZIP or commit it. Delete your downloaded ZIP after installation. For updates, rebuild from the new HTML. Searches send the key and search parameters to TMDB. The plugin does not read video files.
 
 ## Languages
 
@@ -23,9 +23,9 @@ Chinese (Simplified and Traditional), Czech, Danish, English, French, German, Hu
 
 ## Diagnose error 1003
 
-Add **org.wovex.MovieCheck.tar** separately as MovieCheck. It serves one local movie example using only a shell. Remove it after testing. If only this probe succeeds, check Python availability, HTTPS modules and TV result handling. If both fail, inspect the [Video Station plugin tester](https://download.synology.com/download/Document/Software/DeveloperGuide/Package/VideoStation/All/enu/Synology_Video_Station_API_enu.pdf) and NAS execution permissions. Neither result identifies the cause by itself.
+Add **MovieCheck.zip** separately as MovieCheck. It serves one local movie example using only a shell. Remove it after testing. If only this probe succeeds, check Python availability, HTTPS modules and TV result handling. If both fail, inspect the [Video Station plugin tester](https://download.synology.com/download/Document/Software/DeveloperGuide/Package/VideoStation/All/enu/Synology_Video_Station_API_enu.pdf) and NAS execution permissions. Neither result identifies the cause by itself.
 
-Report the DSM version, NAS model, Video Station version, probe outcome and error code/message only. Never post keys, HAR files, session cookies or personal TARs.
+Report the DSM version, NAS model, Video Station version, probe outcome and error code/message only. Never post keys, HAR files, session cookies or personal ZIPs.
 
 ## Build and release
 

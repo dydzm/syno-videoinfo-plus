@@ -13,11 +13,11 @@
 <p>TMDB 설정에서 발급한 개인용 API 키를 입력하세요. 이 페이지는 오프라인에서 작동하며 키를 전송하거나 저장소에 올리지 않습니다.</p>
 </section><label for="key">TMDB API Key (v3)</label>
 <input id="key" type="password" autocomplete="off" spellcheck="false" maxlength="64" placeholder="32 hex characters">
-<button id="save">Download private TAR</button>
+<button id="save">Download private ZIP</button>
 <output aria-live="polite" id="status"></output>
-<section id="en2"><p>The TAR contains your key in plain text. Keep it private and delete the download after installation.</p><hr><b>INSTALLATION</b><ol><li>Open Video Station → Settings → Video Info Plugin → Add.</li><li>Name it VideoInfoPlus. Upload org.wovex.VideoInfoPlus.tar unchanged.</li><li>Select your library language and search for a real title. The installation check only tests local examples.</li></ol></section>
-<section id="ko2" hidden><p>생성한 TAR에는 키가 평문으로 포함됩니다. 본인 NAS에만 설치하고 공개하거나 공유하지 마세요. 설치 후 다운로드한 TAR는 삭제하세요.</p>
-<hr><b>설치 순서</b><ol><li>Video Station → 설정 → 비디오 정보 플러그인 → 추가</li><li>이름에 VideoInfoPlus 입력 후 org.wovex.VideoInfoPlus.tar를 그대로 선택하세요.</li><li>원하는 언어로 설정하고 영화 한 편을 검색해 실제 연결을 확인하세요. 설치 검사는 내장 예시로 진행합니다.</li></ol>
+<section id="en2"><p>The ZIP contains your key in plain text. Keep it private and delete the download after installation.</p><hr><b>INSTALLATION</b><ol><li>Open Video Station → Settings → Video Info Plugin → Add.</li><li>Name it VideoInfoPlus. Upload VideoInfoPlus.zip unchanged.</li><li>Select your library language and search for a real title. The installation check only tests local examples.</li></ol></section>
+<section id="ko2" hidden><p>생성한 ZIP에는 키가 평문으로 포함됩니다. 본인 NAS에만 설치하고 공개하거나 공유하지 마세요. 설치 후 다운로드한 ZIP는 삭제하세요.</p>
+<hr><b>설치 순서</b><ol><li>Video Station → 설정 → 비디오 정보 플러그인 → 추가</li><li>이름에 VideoInfoPlus 입력 후 VideoInfoPlus.zip를 그대로 선택하세요.</li><li>원하는 언어로 설정하고 영화 한 편을 검색해 실제 연결을 확인하세요. 설치 검사는 내장 예시로 진행합니다.</li></ol>
 </section><small>This product uses the TMDB API but is not endorsed or certified by TMDB.</small></main>
 <script>
 let ko=false;
@@ -28,7 +28,7 @@ function localize(value){
   document.getElementById('ko'+suffix).hidden=!ko;
  }
  document.getElementById('switch').textContent=ko?'English':'한국어';
- document.getElementById('save').textContent=ko?'개인용 TAR 다운로드':'Download private TAR';
+ document.getElementById('save').textContent=ko?'개인용 ZIP 다운로드':'Download private ZIP';
  document.getElementById('status').textContent='';
 }
 localize(navigator.language.startsWith('ko'));
@@ -39,8 +39,16 @@ document.getElementById('save').onclick=()=>{
  if(!/^[a-fA-F0-9]{32}$/.test(key)){status.textContent=ko?'32자리 영문 A–F와 숫자로 된 v3 API 키를 확인하세요.':'Enter a 32-character hexadecimal TMDB v3 key.';return}
  const bytes=Uint8Array.from(atob('@DATA@'),c=>c.charCodeAt(0));
  bytes.set(new TextEncoder().encode(key),@OFFSET@);
- const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([bytes],{type:'application/x-tar'}));
- a.download='org.wovex.VideoInfoPlus.tar';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
- field.value='';status.textContent=ko?'개인용 TAR를 만들었습니다. 파일명과 압축 상태를 유지하세요.':'Private TAR created. Keep the filename unchanged.';
+ // Updating the stored main.py changes both ZIP CRC fields.
+ let crc=0xffffffff;
+ for(const byte of bytes.subarray(@START@,@END@)){
+  crc^=byte;
+  for(let i=0;i<8;i++) crc=(crc>>>1)^((crc&1)?0xedb88320:0);
+ }
+ const view=new DataView(bytes.buffer);
+ for(const pos of [@LCRC@,@CCRC@]) view.setUint32(pos,~crc,true);
+ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([bytes],{type:'application/zip'}));
+ a.download='VideoInfoPlus.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ field.value='';status.textContent=ko?'개인용 ZIP를 만들었습니다. 파일명과 압축 상태를 유지하세요.':'Private ZIP created. Keep the filename unchanged.';
 };
 </script></html>

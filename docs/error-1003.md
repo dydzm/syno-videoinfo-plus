@@ -29,18 +29,18 @@ Continue only when all three conditions hold.
 
 **Stop if any condition differs.** Error 1003 has multiple causes. See [other diagnostics](../README.md#diagnose-error-1003). Raw logs may expose API keys. Keep them private.
 
-The built-in tester can invoke Python before the uploaded plugin starts. An SSH test can run under different AppArmor restrictions even with the same user. This repair keeps AppArmor enabled and selects DSM Python for the built-in tester and TMDB loaders. A supported installed VideoInfoPlus loader is also included if present.
+The built-in tester can invoke Python before the uploaded plugin starts. An SSH test can run under different AppArmor restrictions even with the same user. This repair keeps AppArmor enabled and selects DSM Python for the built-in tester and TMDB loaders. The tool can also pin a supported older VideoInfoPlus loader. It leaves the 0.2.3 loader unchanged.
 
 ## 2. Check without changing the package
 
-Review the [pinned script](https://github.com/dydzm/syno-videoinfo-plus/blob/c67395f090fdc1e510aefb5fb6a44de5923f8cf5/tools/vs_python38.py). The function downloads that revision, verifies its SHA-256 before running it with sudo and removes the temporary file on exit. The check leaves package files and system links unchanged.
+Review the [pinned script](https://github.com/dydzm/syno-videoinfo-plus/blob/2753e5f25ff6e98c79f5607991eba11030dc4c84/tools/vs_python38.py). The function downloads that revision, verifies its SHA-256 before running it with sudo and removes the temporary file on exit. The check leaves package files and system links unchanged.
 
 ```sh
 vs38() (
   f=$(mktemp /tmp/vs38.XXXXXXXX) || exit 1
   trap 'rm -f "$f"' EXIT
-  curl -fsSL 'https://raw.githubusercontent.com/dydzm/syno-videoinfo-plus/c67395f090fdc1e510aefb5fb6a44de5923f8cf5/tools/vs_python38.py' -o "$f" || exit 1
-  echo "0861da1a50288540d54ec6f3e52e3dcb0447db94355fe0c7ac5669792fbfa070  $f" | sha256sum -c - || exit 1
+  curl -fsSL 'https://raw.githubusercontent.com/dydzm/syno-videoinfo-plus/2753e5f25ff6e98c79f5607991eba11030dc4c84/tools/vs_python38.py' -o "$f" || exit 1
+  echo "5e4ec62abfe859c1e1700ebfbf5c8710ff7e0e61722e635cb53b3bdde5a71b99  $f" | sha256sum -c - || exit 1
   sudo /usr/bin/python3.8 -I -B "$f" "$1"
 )
 vs38 check

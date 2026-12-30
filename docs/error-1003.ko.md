@@ -30,18 +30,18 @@ sudo dmesg | grep -F 'apparmor="DENIED"' | grep -F 'videostation_' | grep -F 'na
 
 **하나라도 다르면 적용을 멈추세요.** 1003은 여러 원인으로 발생합니다. [다른 진단 방법](../README.ko.md#오류-1003-진단)을 확인하세요. 원본 로그에는 API 키가 들어갈 수 있으므로 공개하지 마세요.
 
-이 환경에서 웹 검사기는 플러그인 실행 전에도 Python을 호출할 수 있습니다. SSH에서 같은 계정으로 실행해도 웹 서비스와 AppArmor 정책이 다를 수 있습니다. 아래 작업은 AppArmor를 그대로 두고 내장 검사기와 TMDB의 실행 파일에서 Python 경로를 지정합니다. 지원되는 VideoInfoPlus가 이미 설치돼 있으면 해당 실행 파일도 대상입니다.
+이 환경에서 웹 검사기는 플러그인 실행 전에도 Python을 호출할 수 있습니다. SSH에서 같은 계정으로 실행해도 웹 서비스와 AppArmor 정책이 다를 수 있습니다. 아래 작업은 AppArmor를 그대로 두고 내장 검사기와 TMDB의 실행 파일에서 Python 경로를 지정합니다. 지원되는 구버전 VideoInfoPlus도 적용 대상입니다. 0.2.3 실행 파일은 그대로 유지합니다.
 
 ## 2. 복사해서 사전 검사하기
 
-[실행할 스크립트](https://github.com/dydzm/syno-videoinfo-plus/blob/c67395f090fdc1e510aefb5fb6a44de5923f8cf5/tools/vs_python38.py)를 먼저 검토하세요. 아래 블록은 고정된 버전을 내려받아 SHA-256을 확인하고 관리자 권한으로 사전 검사합니다. 임시 파일은 명령이 끝나면 삭제됩니다. `check`는 패키지와 시스템 링크를 바꾸지 않습니다.
+[실행할 스크립트](https://github.com/dydzm/syno-videoinfo-plus/blob/2753e5f25ff6e98c79f5607991eba11030dc4c84/tools/vs_python38.py)를 먼저 검토하세요. 아래 블록은 고정된 버전을 내려받아 SHA-256을 확인하고 관리자 권한으로 사전 검사합니다. 임시 파일은 명령이 끝나면 삭제됩니다. `check`는 패키지와 시스템 링크를 바꾸지 않습니다.
 
 ```sh
 vs38() (
   f=$(mktemp /tmp/vs38.XXXXXXXX) || exit 1
   trap 'rm -f "$f"' EXIT
-  curl -fsSL 'https://raw.githubusercontent.com/dydzm/syno-videoinfo-plus/c67395f090fdc1e510aefb5fb6a44de5923f8cf5/tools/vs_python38.py' -o "$f" || exit 1
-  echo "0861da1a50288540d54ec6f3e52e3dcb0447db94355fe0c7ac5669792fbfa070  $f" | sha256sum -c - || exit 1
+  curl -fsSL 'https://raw.githubusercontent.com/dydzm/syno-videoinfo-plus/2753e5f25ff6e98c79f5607991eba11030dc4c84/tools/vs_python38.py' -o "$f" || exit 1
+  echo "5e4ec62abfe859c1e1700ebfbf5c8710ff7e0e61722e635cb53b3bdde5a71b99  $f" | sha256sum -c - || exit 1
   sudo /usr/bin/python3.8 -I -B "$f" "$1"
 )
 vs38 check

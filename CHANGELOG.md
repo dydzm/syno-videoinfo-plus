@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.3
+
+- Prefer /usr/bin/python3.8 and /bin/python3.8 before the default python3. Fall back when an interpreter is unavailable or cannot import the required modules.
+- Leave the NAS default and AppArmor unchanged. The separate repair tool recognizes the new loader without rewriting it.
+- Test interpreter selection from an installer-generated ZIP, including missing and unusable interpreters.
+
 ## 0.2.2 — Beta
 
 - Add an optional UploadCheck diagnostic to compare web uploads with the native tester. It creates temporary empty marker directories. See the README for cleanup.

@@ -32,7 +32,9 @@ for mode in ['3.8','3.11','invalid','changed','failure','novip','default311']:
   except RuntimeError:
    assert mode=='invalid';assert not v.BACK.exists();continue
   assert not v.BACK.exists()
+  vip_before=v.VIP.read_bytes() if v.VIP.exists() else None
   v.execute('apply');v.execute('apply')
+  if vip_before: assert v.VIP.read_bytes()==vip_before
   assert v.DEFAULT.resolve()==v.APP and all(b'python3.8' in f.read_bytes() for f in orig)
   if mode=='changed':
    p.write_text('#!/bin/sh\nexit 0')

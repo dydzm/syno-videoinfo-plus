@@ -1,4 +1,4 @@
-"""VideoKR. Local validation catalog and read-only TMDB v3 client."""
+"""VideoInfoPlus. Local validation catalog and read-only TMDB v3 client."""
 import sys
 import os
 import json
@@ -12,8 +12,30 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 with open(os.path.join(BASE, "INFO"), encoding="utf-8") as stream:
     INFO = json.load(stream)
 PID = INFO["id"]
-LANG = {"krn": "ko-KR", "enu": "en-US", "chs": "zh-CN"}
-KEY = "VIDEO_KR_KEY_PLACEHOLDER_0000000"
+LANG = {
+    "chs": "zh-CN",
+    "cht": "zh-TW",
+    "csy": "cs-CZ",
+    "dan": "da-DK",
+    "enu": "en-US",
+    "fre": "fr-FR",
+    "ger": "de-DE",
+    "hun": "hu-HU",
+    "ita": "it-IT",
+    "jpn": "ja-JP",
+    "krn": "ko-KR",
+    "nld": "nl-NL",
+    "nor": "no-NO",
+    "plk": "pl-PL",
+    "ptb": "pt-BR",
+    "ptg": "pt-PT",
+    "rus": "ru-RU",
+    "spn": "es-ES",
+    "sve": "sv-SE",
+    "trk": "tr-TR",
+    "tha": "th-TH"
+}
+KEY = "VIDEO_IP_KEY_PLACEHOLDER_0000000"
 
 
 def catalog(kind, data):
@@ -31,7 +53,7 @@ def catalog(kind, data):
                    genre=["Drama"], actor=["Song Kang-ho"], writer=["Bong Joon Ho", "Han Jin-won"],
                    director=["Bong Joon Ho"])
     else:
-        show = dict(title="VideoKR Sample Squid Game", original_available="2021-09-17",
+        show = dict(title="VideoInfoPlus Sample Squid Game", original_available="2021-09-17",
                     summary="Contestants in debt compete in a series of deadly games.")
         if kind == "tvshow":
             return show
@@ -125,21 +147,21 @@ def run(argv):
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", required=True)
     parser.add_argument("--type", required=True, choices=INFO["test_example"])
-    parser.add_argument("--lang", default="krn")
+    parser.add_argument("--lang", default="enu")
     parser.add_argument("--limit", type=int, default=10)
     args, _ = parser.parse_known_args(argv)
     data = json.loads(args.input)
     example = catalog(args.type, data)
     if example:
         return [example]
-    if KEY.startswith("VIDEO_KR"):
+    if KEY.startswith("VIDEO_IP"):
         raise ValueError("Missing TMDB key")
-    return search(args.type, data, LANG.get(args.lang.lower(), "ko-KR"), max(1, min(10, args.limit)))
+    return search(args.type, data, LANG.get(args.lang.lower(), "en-US"), max(1, min(10, args.limit)))
 
 
 if __name__ == "__main__":
     try:
         print(json.dumps(dict(success=True, result=run(sys.argv[1:]))))
     except Exception as error:
-        print("VideoKR", type(error).__name__, getattr(error, "code", ""), file=sys.stderr)
+        print("VideoInfoPlus", type(error).__name__, getattr(error, "code", ""), file=sys.stderr)
         print(json.dumps(dict(success=False, result=[])))

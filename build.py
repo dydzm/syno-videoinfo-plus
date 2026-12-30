@@ -27,9 +27,9 @@ def pack(folder):
 
 
 archive = pack("plugin")
-marker = b"VIDEO_KR_KEY_PLACEHOLDER_0000000"
+marker = b"VIDEO_IP_KEY_PLACEHOLDER_0000000"
 assert archive.count(marker) == 1
 html = Path("setup.html").read_text(encoding="utf8")
-(out / "VideoKR-Setup.html").write_text(html.replace("@DATA@", base64.b64encode(archive).decode())
+(out / "VideoInfoPlus-Setup.html").write_text(html.replace("@DATA@", base64.b64encode(archive).decode())
         .replace("@OFFSET@", str(archive.index(marker))).replace("@VERSION@", version), encoding="utf8")
 (out / "org.wovex.MovieCheck.tar").write_bytes(pack("probe"))

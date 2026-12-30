@@ -1,29 +1,46 @@
 <!doctype html>
-<html lang="ko"><meta charset="utf-8">
+<html lang="en"><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VideoKR · 설치 파일 만들기</title>
+<title>VideoInfo Plus · Setup</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101b26;color:#f6fafb;font:16px/1.65 system-ui,sans-serif;word-break:keep-all}main{max-width:640px;margin:7vh auto;padding:24px}b{color:#64dfc4;letter-spacing:.07em}h1{font-size:clamp(26px,5vw,36px);line-height:1.25}p,li{color:#c0d1dd}input,button{width:100%;padding:15px;border-radius:8px;font:inherit}input{margin:8px 0 14px;background:#192b3b;border:1px solid #60778b;color:white}button{background:#64dfc4;border:none;color:#0a242a;font-weight:700;cursor:pointer}output{display:block;margin-top:10px;color:#ffcf85}ol{padding-left:22px}small{color:#adc1cf}hr{border:0;border-top:1px solid #394c5b;margin:28px 0}
 </style>
-<main><b>VIDEO KR　 /　 v@VERSION@　 BETA</b>
-<h1>Video Station 설치 파일 만들기</h1>
+<main><b>VIDEOINFO PLUS　 /　 v@VERSION@　 BETA</b>
+<nav style="float:right"><button type="button" id="switch" style="padding:3px 12px">한국어</button></nav>
+<section id="en"><h1>Build your Video Station plugin</h1><p>Enter your personal TMDB v3 API key. This page runs offline. Your NAS will send searches to TMDB in the language selected in Video Station.</p></section>
+<section id="ko" hidden><h1>Video Station 설치 파일 만들기</h1>
 <p>TMDB 설정에서 발급한 개인용 API 키를 입력하세요. 이 페이지는 오프라인에서 작동하며 키를 전송하거나 저장소에 올리지 않습니다.</p>
-<label for="key">TMDB API Key (v3) · 32자리</label>
-<input id="key" type="password" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Read Access Token 제외">
-<button id="save">개인용 TAR 다운로드</button>
+</section><label for="key">TMDB API Key (v3)</label>
+<input id="key" type="password" autocomplete="off" spellcheck="false" maxlength="64" placeholder="32 hex characters">
+<button id="save">Download private TAR</button>
 <output aria-live="polite" id="status"></output>
-<p>생성한 TAR에는 키가 평문으로 포함됩니다. 본인 NAS에만 설치하고 공개하거나 공유하지 마세요. 설치 후 다운로드한 TAR는 삭제하세요.</p>
-<hr><b>설치 순서</b><ol><li>Video Station → 설정 → 비디오 정보 플러그인 → 추가</li><li>이름에 VideoKR 입력 후 org.wovex.VideoKR.tar를 그대로 선택하세요.</li><li>한국어로 설정하고 영화 한 편을 검색해 실제 연결을 확인하세요. 설치 검사는 내장 예시로 진행합니다.</li></ol>
-<small>Offline installer · Enter a TMDB v3 API key, download the private TAR, then upload it in Video Station. Never share the TAR. This product uses the TMDB API but is not endorsed or certified by TMDB.</small></main>
+<section id="en2"><p>The TAR contains your key in plain text. Keep it private and delete the download after installation.</p><hr><b>INSTALLATION</b><ol><li>Open Video Station → Settings → Video Info Plugin → Add.</li><li>Name it VideoInfoPlus. Upload org.wovex.VideoInfoPlus.tar unchanged.</li><li>Select your library language and search for a real title. The installation check only tests local examples.</li></ol></section>
+<section id="ko2" hidden><p>생성한 TAR에는 키가 평문으로 포함됩니다. 본인 NAS에만 설치하고 공개하거나 공유하지 마세요. 설치 후 다운로드한 TAR는 삭제하세요.</p>
+<hr><b>설치 순서</b><ol><li>Video Station → 설정 → 비디오 정보 플러그인 → 추가</li><li>이름에 VideoInfoPlus 입력 후 org.wovex.VideoInfoPlus.tar를 그대로 선택하세요.</li><li>원하는 언어로 설정하고 영화 한 편을 검색해 실제 연결을 확인하세요. 설치 검사는 내장 예시로 진행합니다.</li></ol>
+</section><small>This product uses the TMDB API but is not endorsed or certified by TMDB.</small></main>
 <script>
+let ko=false;
+function localize(value){
+ ko=value;document.documentElement.lang=ko?'ko':'en';
+ for(const suffix of ['','2']){
+  document.getElementById('en'+suffix).hidden=ko;
+  document.getElementById('ko'+suffix).hidden=!ko;
+ }
+ document.getElementById('switch').textContent=ko?'English':'한국어';
+ document.getElementById('save').textContent=ko?'개인용 TAR 다운로드':'Download private TAR';
+ document.getElementById('status').textContent='';
+}
+localize(navigator.language.startsWith('ko'));
+document.getElementById('switch').onclick=()=>localize(!ko);
+
 document.getElementById('save').onclick=()=>{
  const field=document.getElementById('key'), key=field.value.trim(), status=document.getElementById('status');
- if(!/^[a-fA-F0-9]{32}$/.test(key)){status.textContent='32자리 영문 A–F와 숫자로 된 v3 API 키를 확인하세요.';return}
+ if(!/^[a-fA-F0-9]{32}$/.test(key)){status.textContent=ko?'32자리 영문 A–F와 숫자로 된 v3 API 키를 확인하세요.':'Enter a 32-character hexadecimal TMDB v3 key.';return}
  const bytes=Uint8Array.from(atob('@DATA@'),c=>c.charCodeAt(0));
  bytes.set(new TextEncoder().encode(key),@OFFSET@);
  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([bytes],{type:'application/x-tar'}));
- a.download='org.wovex.VideoKR.tar';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
- field.value='';status.textContent='개인용 TAR를 만들었습니다. 파일명과 압축 상태를 유지하세요.';
+ a.download='org.wovex.VideoInfoPlus.tar';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ field.value='';status.textContent=ko?'개인용 TAR를 만들었습니다. 파일명과 압축 상태를 유지하세요.':'Private TAR created. Keep the filename unchanged.';
 };
 </script></html>

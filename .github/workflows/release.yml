@@ -12,11 +12,11 @@ jobs:
       - run: python3 build.py && python3 test.py && node test-setup.cjs
       - uses: actions/upload-artifact@v4
         with:
-          name: VideoKR
+          name: VideoInfoPlus
           path: dist/
   release:
     needs: test
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, '[prerelease] ')))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -26,11 +26,12 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: VideoKR
+          name: VideoInfoPlus
           path: dist/
       - name: Publish tested prerelease
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
-          gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease --generate-notes dist/*
+          tag="v$(cat VERSION)"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "$tag"; fi
+          gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "VideoInfo Plus $tag Beta" --notes-file RELEASE.md dist/*
